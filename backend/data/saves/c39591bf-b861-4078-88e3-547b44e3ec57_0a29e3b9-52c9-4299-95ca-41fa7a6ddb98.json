@@ -1,0 +1,51 @@
+{
+  "saveId": "0a29e3b9-52c9-4299-95ca-41fa7a6ddb98",
+  "saveName": "自动存档",
+  "playerId": "c39591bf-b861-4078-88e3-547b44e3ec57",
+  "timestamp": 1781206882108,
+  "dayCount": 1,
+  "weather": "rain",
+  "timeOfDay": 0.21832666666666967,
+  "player": {
+    "id": "c39591bf-b861-4078-88e3-547b44e3ec57",
+    "nickname": "幸存者",
+    "position": {
+      "x": 29,
+      "y": 35
+    },
+    "currentTile": "beach",
+    "stats": {
+      "hunger": 63.337360000000004,
+      "thirst": 45.00603999999982,
+      "stamina": 100,
+      "health": 100
+    },
+    "attributes": {
+      "attack": 10,
+      "defense": 5,
+      "evasion": 10,
+      "critRate": 5,
+      "moveSpeed": 1
+    },
+    "inventory": {
+      "berry": 5,
+      "clean_water": 2,
+      "fiber": 3
+    },
+    "statusEffects": [
+      {
+        "id": "wet",
+        "duration": 28.935,
+        "staminaMultiplier": 0.7,
+        "name": "湿润"
+      }
+    ],
+    "inCombat": false,
+    "combatTarget": null,
+    "score": 28,
+    "killCount": 0,
+    "survivedSeconds": 458,
+    "canMove": 1
+  },
+  "buildings": []
+}

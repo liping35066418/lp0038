@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🏝️ 海岛生存建造</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 登录界面 -->
+    <div id="login-screen" class="screen active">
+      <div class="login-container">
+        <div class="login-header">
+          <div class="game-logo">🏝️</div>
+          <h1>海岛生存建造</h1>
+          <p class="subtitle">在神秘海岛上生存、探索、建造</p>
+        </div>
+        <div class="login-form">
+          <input type="text" id="nickname-input" placeholder="输入你的昵称" maxlength="12" value="幸存者">
+          <button id="start-btn" class="btn-primary">🚀 开始游戏</button>
+          <div class="session-info">
+            <div id="session-display">新对局</div>
+            <button id="reconnect-btn" class="btn-secondary" style="display:none">🔄 使用上次对局</button>
+          </div>
+        </div>
+        <div class="game-tips">
+          <h3>📖 玩法提示</h3>
+          <ul>
+            <li>WASD/方向键移动，点击地图自动寻路</li>
+            <li>点击资源采集，靠近怪物触发战斗</li>
+            <li>采集资源建造庇护所和防御工事</li>
+            <li>保持饥饿、饮水、体力、健康四大属性</li>
+            <li>昼夜和天气会影响资源产出和怪物活跃</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 游戏主界面 -->
+    <div id="game-screen" class="screen">
+      <!-- 顶部状态栏 -->
+      <div id="top-bar">
+        <div class="world-info">
+          <span id="weather-display" class="weather">☀️ 晴天</span>
+          <span id="time-display" class="time">🕐 12:00</span>
+          <span id="day-display" class="day">第 1 天</span>
+        </div>
+        <div class="player-info">
+          <span id="player-name" class="player-name">幸存者</span>
+          <span id="score-display" class="score">分数: 0</span>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="save-btn" title="存档">💾</button>
+          <button class="icon-btn" id="load-btn" title="读档">📂</button>
+          <button class="icon-btn" id="help-btn" title="帮助">❓</button>
+        </div>
+      </div>
+
+      <!-- 属性面板 -->
+      <div id="stats-panel">
+        <div class="stat-item" title="健康值">
+          <div class="stat-icon">❤️</div>
+          <div class="stat-bar-wrapper">
+            <div class="stat-bar health" id="health-bar"></div>
+            <span class="stat-text" id="health-text">100/100</span>
+          </div>
+        </div>
+        <div class="stat-item" title="饥饿度">
+          <div class="stat-icon">🍖</div>
+          <div class="stat-bar-wrapper">
+            <div class="stat-bar hunger" id="hunger-bar"></div>
+            <span class="stat-text" id="hunger-text">100/100</span>
+          </div>
+        </div>
+        <div class="stat-item" title="饮水度">
+          <div class="stat-icon">💧</div>
+          <div class="stat-bar-wrapper">
+            <div class="stat-bar thirst" id="thirst-bar"></div>
+            <span class="stat-text" id="thirst-text">100/100</span>
+          </div>
+        </div>
+        <div class="stat-item" title="体力值">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-bar-wrapper">
+            <div class="stat-bar stamina" id="stamina-bar"></div>
+            <span class="stat-text" id="stamina-text">100/100</span>
+          </div>
+        </div>
+        <div id="status-effects"></div>
+      </div>
+
+      <!-- 游戏主体区域 -->
+      <div id="game-main">
+        <!-- 地图区域 -->
+        <div id="map-container">
+          <canvas id="game-canvas"></canvas>
+          <div id="map-overlay">
+            <div id="combat-overlay" style="display:none">
+              <div class="combat-panel">
+                <h3>⚔️ 战斗中</h3>
+                <div id="enemy-info"></div>
+                <div class="combat-actions">
+                  <button id="attack-btn" class="btn-danger">🗡️ 攻击</button>
+                  <button id="flee-btn" class="btn-warning">🏃 逃跑</button>
+                </div>
+                <div id="combat-log"></div>
+              </div>
+            </div>
+            <div id="collect-progress" style="display:none">
+              <div class="collect-bar-wrapper">
+                <div class="collect-bar" id="collect-bar"></div>
+                <span id="collect-text">采集中...</span>
+              </div>
+            </div>
+          </div>
+          <div id="minimap">
+            <canvas id="minimap-canvas" width="120" height="120"></canvas>
+          </div>
+        </div>
+
+        <!-- 侧边操作栏 -->
+        <div id="side-panel">
+          <div class="panel-tabs">
+            <button class="tab-btn active" data-tab="inventory">🎒 背包</button>
+            <button class="tab-btn" data-tab="craft">⚒️ 制作</button>
+            <button class="tab-btn" data-tab="build">🏗️ 建造</button>
+          </div>
+          
+          <div id="tab-inventory" class="tab-content active">
+            <div class="inventory-header">
+              <span id="inventory-count">0 / 30</span>
+            </div>
+            <div id="inventory-grid"></div>
+          </div>
+          
+          <div id="tab-craft" class="tab-content">
+            <div id="recipe-list"></div>
+          </div>
+          
+          <div id="tab-build" class="tab-content">
+            <div class="build-hint" id="build-hint">选择下方建筑，再点击地图放置位置</div>
+            <div id="building-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 移动控制（移动端） -->
+      <div id="mobile-controls">
+        <div class="dpad">
+          <button class="dpad-btn up" data-dir="up">▲</button>
+          <button class="dpad-btn left" data-dir="left">◀</button>
+          <button class="dpad-btn center" data-dir="wait">⏸</button>
+          <button class="dpad-btn right" data-dir="right">▶</button>
+          <button class="dpad-btn down" data-dir="down">▼</button>
+        </div>
+        <div class="action-btns">
+          <button class="action-btn" id="collect-nearby">🌿</button>
+          <button class="action-btn" id="use-building">🏠</button>
+        </div>
+      </div>
+
+      <!-- 事件日志 -->
+      <div id="event-log"></div>
+    </div>
+
+    <!-- 存档弹窗 -->
+    <div id="modal" class="modal" style="display:none">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modal-title">存档管理</h2>
+          <button class="close-btn" id="modal-close">×</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- 帮助弹窗 -->
+    <div id="help-modal" class="modal" style="display:none">
+      <div class="modal-content help-content">
+        <div class="modal-header">
+          <h2>📖 游戏帮助</h2>
+          <button class="close-btn" id="help-close">×</button>
+        </div>
+        <div class="modal-body">
+          <section>
+            <h3>🎮 操作说明</h3>
+            <ul>
+              <li><b>WASD</b> 或 <b>方向键</b>：移动角色</li>
+              <li><b>点击地图</b>：自动前往该位置</li>
+              <li><b>点击资源</b>：靠近后采集资源</li>
+              <li><b>靠近怪物</b>：自动进入战斗</li>
+              <li><b>Space键</b>：采集最近的资源</li>
+              <li><b>数字键1-9</b>：使用对应物品</li>
+            </ul>
+          </section>
+          <section>
+            <h3>❤️ 生存属性</h3>
+            <ul>
+              <li><b>健康</b>：归零则死亡重生，损失背包物品</li>
+              <li><b>饥饿</b>：归零会持续掉血，吃食物补充</li>
+              <li><b>饮水</b>：归零会快速掉血，喝水补充</li>
+              <li><b>体力</b>：移动和采集消耗，休息恢复</li>
+            </ul>
+          </section>
+          <section>
+            <h3>🌤️ 环境影响</h3>
+            <ul>
+              <li><b>白天</b>：怪物较少，适合采集建造</li>
+              <li><b>夜晚</b>：危险怪物出现，建议待在庇护所</li>
+              <li><b>雨天</b>：资源产出降低，部分怪物变强</li>
+              <li><b>暴风雨</b>：怪物异常活跃，尽量躲室内</li>
+            </ul>
+          </section>
+          <section>
+            <h3>🏗️ 建筑功能</h3>
+            <ul>
+              <li><b>地基</b>：建造其他建筑的基础</li>
+              <li><b>木屋</b>：休息恢复体力，雨天避雨</li>
+              <li><b>篝火</b>：烹饪食物，驱散黑暗</li>
+              <li><b>储物箱</b>：存储多余物资</li>
+              <li><b>防御墙</b>：阻挡怪物前进</li>
+              <li><b>水井</b>：稳定的饮用水源</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/network.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>
